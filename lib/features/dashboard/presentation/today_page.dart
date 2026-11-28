@@ -1118,20 +1118,43 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
       BuildContext context, GoogleCalendarEvent event, bool bangla) {
     showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         final colors = context.colors;
         return Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppRadius.lg)),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.outline.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
-                  const Icon(Icons.event, color: Colors.blue, size: 24),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: const Icon(Icons.event_rounded,
+                        color: Colors.blue, size: 24),
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
@@ -1146,11 +1169,14 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
-                  const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                  const Icon(Icons.access_time_rounded,
+                      size: 18, color: Colors.grey),
                   const SizedBox(width: 8),
                   Text(
                     '${TimeFormat.fromDateTime(event.startTime, bangla: bangla)} - ${TimeFormat.fromDateTime(event.endTime, bangla: bangla)}',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                 ],
               ),
@@ -1161,7 +1187,7 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(Icons.description_outlined,
-                        size: 16, color: Colors.grey),
+                        size: 18, color: Colors.grey),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1177,7 +1203,13 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary),
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
                   onPressed: () {
                     Navigator.of(sheetContext).pop();
                     CalendarHelper.addReminderToCalendar(
@@ -1192,15 +1224,17 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                       event.startTime,
                     );
                   },
-                  icon: const Icon(Icons.calendar_month, color: Colors.white),
+                  icon: const Icon(Icons.calendar_month_rounded,
+                      color: Colors.white),
                   label: Text(
                     bangla
                         ? 'গুগল ক্যালেন্ডারে সিঙ্ক করুন'
                         : 'Sync to Google Calendar',
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
             ],
           ),
         );
@@ -1236,14 +1270,27 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.event_note, color: Colors.blue, size: 22),
-                      const SizedBox(width: AppSpacing.xs),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: const Icon(Icons.event_note_rounded,
+                            color: Colors.blue, size: 20),
+                      ),
+                      const SizedBox(width: AppSpacing.xs + 2),
                       Expanded(
                         child: Text(
                           bangla
                               ? 'গুগল ক্যালেন্ডার ইভেন্ট'
                               : 'Google Calendar Events',
-                          style: Theme.of(context).textTheme.titleMedium,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1256,8 +1303,8 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                   children: [
                     if (isConnected)
                       IconButton(
-                        icon: const Icon(Icons.add_circle_outline,
-                            color: Colors.blue, size: 20),
+                        icon: const Icon(Icons.add_circle_outline_rounded,
+                            color: Colors.blue, size: 22),
                         tooltip: bangla ? 'ইভেন্ট যোগ করুন' : 'Add Event',
                         onPressed: () => CalendarHelper.addReminderToCalendar(
                           Reminder(
@@ -1278,12 +1325,17 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                           backgroundColor: Colors.blue,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                              horizontal: 12, vertical: 6),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
                         ),
                         onPressed: controller.connectGoogleCalendar,
-                        child: Text(bangla ? 'সংযুক্ত করুন' : 'Connect'),
+                        child: Text(bangla ? 'সংযুক্ত করুন' : 'Connect',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
                       )
                     else
                       TextButton(
@@ -1291,116 +1343,164 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                         child: Text(
                           bangla ? 'বিচ্ছিন্ন করুন' : 'Disconnect',
                           style: const TextStyle(
-                              color: Colors.red, fontSize: 12),
+                              color: Colors.red,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600),
                         ),
                       ),
                   ],
                 ),
               ],
             ),
-            if (isConnected) ...[
-              const SizedBox(height: AppSpacing.xs),
-              const Divider(height: 1),
-              const SizedBox(height: AppSpacing.xs),
-              if (events.isEmpty)
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Text(
-                    bangla
-                        ? 'আজকের জন্য কোনো গুগল ক্যালেন্ডার ইভেন্ট নেই।'
-                        : 'No Google Calendar events for today.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: context.colors.onSurfaceMuted,
-                          fontStyle: FontStyle.italic,
-                        ),
-                  ),
-                )
-              else
-                ...events.map(
-                  (e) {
-                    final conflict = hasConflict(e);
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: InkWell(
-                        onTap: () =>
-                            _showEventDetailsBottomSheet(context, e, bangla),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                margin:
-                                    const EdgeInsets.only(top: 5, right: 6),
-                                decoration: const BoxDecoration(
-                                  color: Colors.blue,
-                                  shape: BoxShape.circle,
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: isConnected
+                  ? Column(
+                      key: const ValueKey('connected'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: AppSpacing.xs),
+                        const Divider(height: 1),
+                        const SizedBox(height: AppSpacing.xs),
+                        if (events.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.xs),
+                            child: Text(
+                              bangla
+                                  ? 'আজকের জন্য কোনো গুগল ক্যালেন্ডার ইভেন্ট নেই।'
+                                  : 'No Google Calendar events for today.',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: context.colors.onSurfaceMuted,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                            ),
+                          )
+                        else
+                          ...events.map(
+                            (e) {
+                              final conflict = hasConflict(e);
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                curve: Curves.easeInOut,
+                                margin: const EdgeInsets.only(bottom: 6),
+                                decoration: BoxDecoration(
+                                  color: conflict
+                                      ? Colors.orange.withOpacity(0.08)
+                                      : context.colors.surfaceVariant
+                                          .withOpacity(0.25),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.sm),
+                                  border: Border.all(
+                                    color: conflict
+                                        ? Colors.orange.withOpacity(0.4)
+                                        : Colors.blue.withOpacity(0.2),
+                                    width: conflict ? 1.5 : 1,
+                                  ),
                                 ),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
+                                child: InkWell(
+                                  onTap: () => _showEventDetailsBottomSheet(
+                                      context, e, bangla),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.sm),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(AppSpacing.sm),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Expanded(
-                                          child: Text(
-                                            e.title,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                    fontWeight:
-                                                        FontWeight.w600),
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          margin: const EdgeInsets.only(
+                                              top: 5, right: 8),
+                                          decoration: BoxDecoration(
+                                            color: conflict
+                                                ? Colors.orange
+                                                : Colors.blue,
+                                            shape: BoxShape.circle,
                                           ),
                                         ),
-                                        if (conflict)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 6, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: Colors.orange
-                                                  .withOpacity(0.15),
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                            child: Text(
-                                              bangla
-                                                  ? '⚠️ সময় মিলে গেছে'
-                                                  : '⚠️ Conflict',
-                                              style: const TextStyle(
-                                                fontSize: 10,
-                                                color: Colors.orange,
-                                                fontWeight: FontWeight.bold,
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      e.title,
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .bodyMedium
+                                                          ?.copyWith(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow
+                                                          .ellipsis,
+                                                    ),
+                                                  ),
+                                                  if (conflict)
+                                                    Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 6,
+                                                          vertical: 2),
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.orange
+                                                            .withOpacity(0.15),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(4),
+                                                      ),
+                                                      child: Text(
+                                                        bangla
+                                                            ? '⚠️ সময় মিলে গেছে'
+                                                            : '⚠️ Conflict',
+                                                        style: const TextStyle(
+                                                          fontSize: 9,
+                                                          color: Colors.orange,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
-                                            ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '${TimeFormat.fromDateTime(e.startTime, bangla: bangla)} - ${TimeFormat.fromDateTime(e.endTime, bangla: bangla)}',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: context
+                                                          .colors.onSurfaceMuted,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                              ),
+                                            ],
                                           ),
+                                        ),
                                       ],
                                     ),
-                                    Text(
-                                      '${TimeFormat.fromDateTime(e.startTime, bangla: bangla)} - ${TimeFormat.fromDateTime(e.endTime, bangla: bangla)}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                              color: context
-                                                  .colors.onSurfaceMuted),
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              );
+                            },
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-            ],
+                      ],
+                    )
+                  else
+                    const SizedBox.shrink(),
+            ),
           ],
         ),
       );
