@@ -150,7 +150,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Column(
-                                CrossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     selectedDate != null
@@ -184,8 +184,8 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                       const SizedBox(height: AppSpacing.sm),
                       AppCard(
                         child: Column(
-                          CrossAxisAlignment: CrossAxisAlignment.start,
-                          Children: [
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
                               isBangla
                                   ? 'প্ল্যান অনুযায়ী সম্পন্ন ও মিসড পরিসংখ্যান'
@@ -197,76 +197,71 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                                     fontWeight: FontWeight.bold,
                                   ),
                             ),
-                            ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxHeight: 12)),
+                            const SizedBox(height: 12),
                             _CategoryStatRow(
-                              Icon: Icons.medication_outlined,
-                              Label: isBangla
+                              icon: Icons.medication_outlined,
+                              label: isBangla
                                   ? 'ওষুধ (Medication)'
                                   : 'Medication',
-                              Completed: controller.getCategoryCompleted(
+                              completed: controller.getCategoryCompleted(
                                   ActivityCategory.medication),
-                              Missed: controller.getCategoryMissed(
+                              missed: controller.getCategoryMissed(
                                   ActivityCategory.medication),
-                              Total: controller.getCategoryTotal(
+                              total: controller.getCategoryTotal(
                                   ActivityCategory.medication),
-                              Percentage: controller
+                              percentage: controller
                                   .getCategoryCompletionPercentage(
                                       ActivityCategory.medication),
-                              Color: context.colors.medicine,
+                              color: context.colors.medicine,
                             ),
-                            ConstrainedBox(
-                                constraints: const BoxConstraints(maxHeight: 6)),
+                            const SizedBox(height: 6),
                             _CategoryStatRow(
-                              Icon: Icons.fitness_center_outlined,
-                              Label: isBangla
+                              icon: Icons.fitness_center_outlined,
+                              label: isBangla
                                   ? 'ব্যায়াম (Exercise Plan)'
                                   : 'Exercise Plan',
-                              Completed: controller.getCategoryCompleted(
+                              completed: controller.getCategoryCompleted(
                                   ActivityCategory.exercise),
-                              Missed: controller.getCategoryMissed(
+                              missed: controller.getCategoryMissed(
                                   ActivityCategory.exercise),
-                              Total: controller.getCategoryTotal(
+                              total: controller.getCategoryTotal(
                                   ActivityCategory.exercise),
-                              Percentage: controller
+                              percentage: controller
                                   .getCategoryCompletionPercentage(
                                       ActivityCategory.exercise),
-                              Color: context.colors.secondary,
+                              color: context.colors.secondary,
                             ),
-                            ConstrainedBox(
-                                constraints: const BoxConstraints(maxHeight: 6)),
+                            const SizedBox(height: 6),
                             _CategoryStatRow(
-                              Icon: Icons.water_drop_outlined,
-                              Label: isBangla
+                              icon: Icons.water_drop_outlined,
+                              label: isBangla
                                   ? 'পানি (Water Tracker)'
                                   : 'Water Tracker',
-                              Completed: controller.getCategoryCompleted(
+                              completed: controller.getCategoryCompleted(
                                   ActivityCategory.water),
-                              Missed: controller.getCategoryMissed(
+                              missed: controller.getCategoryMissed(
                                   ActivityCategory.water),
-                              Total: controller.getCategoryTotal(
+                              total: controller.getCategoryTotal(
                                   ActivityCategory.water),
-                              Percentage: controller
+                              percentage: controller
                                   .getCategoryCompletionPercentage(
                                       ActivityCategory.water),
-                              Color: context.colors.water,
+                              color: context.colors.water,
                             ),
-                            ConstrainedBox(
-                                constraints: const BoxConstraints(maxHeight: 6)),
+                            const SizedBox(height: 6),
                             _CategoryStatRow(
-                              Icon: Icons.restaurant_outlined,
-                              Label: isBangla ? 'খাবার (Meals)' : 'Meals',
-                              Completed: controller.getCategoryCompleted(
+                              icon: Icons.restaurant_outlined,
+                              label: isBangla ? 'খাবার (Meals)' : 'Meals',
+                              completed: controller.getCategoryCompleted(
                                   ActivityCategory.meal),
-                              Missed: controller.getCategoryMissed(
+                              missed: controller.getCategoryMissed(
                                   ActivityCategory.meal),
-                              Total: controller
+                              total: controller
                                   .getCategoryTotal(ActivityCategory.meal),
-                              Percentage: controller
+                              percentage: controller
                                   .getCategoryCompletionPercentage(
                                       ActivityCategory.meal),
-                              Color: context.colors.meal,
+                              color: context.colors.meal,
                             ),
                           ],
                         ),
