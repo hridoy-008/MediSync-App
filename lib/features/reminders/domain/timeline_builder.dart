@@ -56,7 +56,7 @@ class TimelineBuilder {
           if (l.reminderId == r.id && !processedLogIds.contains(l.id)) {
             final lTime = l.scheduledTime.toLocal();
             // Match within same hour/time window or exact time
-            if (lTime.hour == t.hour || (lTime.hour - t.hour).abs() <= 3) {
+            if (lTime.hour == t.hour || (lTime.hour - t.hour).abs() <= 6) {
               matchedLog = l;
               break;
             }
