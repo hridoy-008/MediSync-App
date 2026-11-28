@@ -1225,6 +1225,187 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
   const _GoogleCalendarCard({required this.l});
   final AppLocalizations l;
 
+  void _showAddAppointmentDialog(
+      BuildContext context, DashboardController controller, bool bangla) {
+    final titleController = TextEditingController();
+    final descController = TextEditingController();
+    var selectedDate = controller.selectedDate.value;
+    TimeOfDay selectedTime = const TimeOfDay(hour: 10, minute: 0);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final colors = sheetContext.colors;
+        return StatefulBuilder(
+          builder: (stContext, setStateModal) {
+            return Container(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.lg,
+              ),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(AppRadius.lg)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.medical_services_rounded, color: Colors.blue, size: 22),
+                          const SizedBox(width: 8),
+                          Text(
+                            bangla ? 'ডাক্তার অ্যাপয়েন্টমেন্ট বা চেকআপ যোগ করুন' : 'Add Doctor Appointment / Checkup',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: titleController,
+                    decoration: InputDecoration(
+                      labelText: bangla ? 'শিরোনাম (যেমন: Dr. Rahman - Checkup)' : 'Title (e.g. Dr. Rahman - Checkup)',
+                      prefixIcon: const Icon(Icons.badge_outlined),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: sheetContext,
+                              initialDate: selectedDate,
+                              firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                              lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+                            );
+                            if (picked != null) {
+                              setStateModal(() => selectedDate = picked);
+                            }
+                          },
+                          icon: const Icon(Icons.calendar_today_rounded, size: 18),
+                          label: Text(TimeFormat.formatDate(selectedDate, isBangla: bangla)),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final picked = await showTimePicker(
+                              context: sheetContext,
+                              initialTime: selectedTime,
+                            );
+                            if (picked != null) {
+                              setStateModal(() => selectedTime = picked);
+                            }
+                          },
+                          icon: const Icon(Icons.access_time_rounded, size: 18),
+                          label: Text(selectedTime.format(sheetContext)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: descController,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: bangla ? 'বিবরণ বা হাসপাতাল (ঐচ্ছিক)' : 'Description / Hospital (Optional)',
+                      prefixIcon: const Icon(Icons.description_outlined),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                      ),
+                      onPressed: () async {
+                        final title = titleController.text.trim();
+                        if (title.isEmpty) {
+                          Get.snackbar('Error', bangla ? 'দয়া করে একটি শিরোনাম দিন' : 'Please enter a title',
+                              backgroundColor: Colors.red, colorText: Colors.white);
+                          return;
+                        }
+                        final start = DateTime(
+                          selectedDate.year,
+                          selectedDate.month,
+                          selectedDate.day,
+                          selectedTime.hour,
+                          selectedTime.minute,
+                        );
+                        final end = start.add(const Duration(minutes: 30));
+                        final newEvent = GoogleCalendarEvent(
+                          id: 'custom_appt_${DateTime.now().millisecondsSinceEpoch}',
+                          title: title,
+                          startTime: start,
+                          endTime: end,
+                          description: descController.text.trim().isEmpty ? null : descController.text.trim(),
+                        );
+
+                        controller.googleCalendarEvents.add(newEvent);
+                        final dateStr = '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+                        final cacheKey = 'gcalendar_cache_$dateStr';
+                        if (LocalStore.instance.isReady) {
+                          final existing = LocalStore.instance.singletons.get(cacheKey);
+                          final List list = (existing is Map && existing['events'] is List)
+                              ? List.from(existing['events'] as List)
+                              : [];
+                          list.add(newEvent.toMap());
+                          await LocalStore.instance.singletons.put(cacheKey, {'events': list});
+                        }
+
+                        Navigator.of(sheetContext).pop();
+                        Get.snackbar(
+                          bangla ? 'অ্যাপয়েন্টমেন্ট যোগ হয়েছে' : 'Appointment Added',
+                          bangla ? 'সফলভাবে ক্যালেন্ডারে যোগ করা হয়েছে!' : 'Successfully added to your calendar!',
+                          backgroundColor: Colors.green,
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      },
+                      icon: const Icon(Icons.save_rounded),
+                      label: Text(
+                        bangla ? 'অ্যাপয়েন্টমেন্ট সংরক্ষণ করুন' : 'Save Appointment',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showEventDetailsBottomSheet(
       BuildContext context, GoogleCalendarEvent event, bool bangla) {
     showModalBottomSheet<void>(
@@ -1429,19 +1610,8 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                       IconButton(
                         icon: const Icon(Icons.add_circle_outline_rounded,
                             color: Colors.blue, size: 22),
-                        tooltip: bangla ? 'ইভেন্ট যোগ করুন' : 'Add Event',
-                        onPressed: () => CalendarHelper.addReminderToCalendar(
-                          Reminder(
-                            id: 'new_gcal_${DateTime.now().millisecondsSinceEpoch}',
-                            type: ReminderType.medicine,
-                            title: bangla
-                                ? 'নতুন ক্যালেন্ডার ইভেন্ট'
-                                : 'New Calendar Event',
-                            recurrence: const RecurrenceRule(
-                                frequency: RecurrenceFrequency.once),
-                          ),
-                          DateTime.now().add(const Duration(hours: 1)),
-                        ),
+                        tooltip: bangla ? 'ডাক্তার অ্যাপয়েন্টমেন্ট বা চেকআপ যোগ করুন' : 'Add Doctor Appointment',
+                        onPressed: () => _showAddAppointmentDialog(context, controller, bangla),
                       ),
                     if (!isConnected)
                       ElevatedButton(
