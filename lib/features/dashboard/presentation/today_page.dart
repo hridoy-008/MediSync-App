@@ -93,7 +93,7 @@ class _TodayPageState extends State<TodayPage> {
                         items.isNotEmpty &&
                         i == indicatorPos) {
                       timelineWidgets
-                          .add(_CurrentTimeIndicator(bangla: bangla));
+                          .add(_WeatherTimeCard(bangla: bangla));
                     }
                     if (i < items.length) {
                       final item = items[i];
@@ -698,8 +698,8 @@ class _ExercisePlanCard extends GetView<DashboardController> {
   }
 }
 
-class _CurrentTimeIndicator extends StatelessWidget {
-  const _CurrentTimeIndicator({required this.bangla});
+class _WeatherTimeCard extends StatelessWidget {
+  const _WeatherTimeCard({required this.bangla});
   final bool bangla;
 
   @override
@@ -709,226 +709,134 @@ class _CurrentTimeIndicator extends StatelessWidget {
     final timeStr = TimeFormat.fromDateTime(now, bangla: bangla);
 
     const temp = 29;
-    final condition = bangla ? 'রোদ ও পরিষ্কার' : 'Sunny & Clear';
-    const weatherIcon = Icons.wb_sunny_rounded;
-    final location = bangla ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, BD';
+    final condition = bangla ? 'রোদ ও পরিষ্কার আকাশ' : 'Sunny & Clear Skies';
+    final location = bangla ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh';
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
+    return Container(
+      margin: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+        vertical: AppSpacing.sm,
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        onTap: () {
-          _showWeatherBottomSheet(context, bangla, timeStr, temp, condition, location);
-        },
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [colors.primary, colors.primary.withOpacity(0.8)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.primary.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    timeStr,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 1,
-                    height: 12,
-                    color: Colors.white.withOpacity(0.4),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(weatherIcon, size: 14, color: Colors.amberAccent),
-                  const SizedBox(width: 4),
-                  Text(
-                    '$temp°C',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Container(
-                height: 2,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [colors.primary, colors.outline.withOpacity(0.2)],
-                  ),
-                  borderRadius: BorderRadius.circular(1),
-                ),
-              ),
-            ),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            colors.primary.withOpacity(0.12),
+            colors.surfaceVariant.withOpacity(0.4),
           ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-      ),
-    );
-  }
-
-  void _showWeatherBottomSheet(
-      BuildContext context, bool bangla, String timeStr, int temp, String condition, String location) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        final colors = sheetContext.colors;
-        return Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadius.lg),
-            ),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: colors.primary.withOpacity(0.25), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: colors.primary.withOpacity(0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.wb_sunny_rounded, color: Colors.amber, size: 24),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.location_on_rounded, size: 20, color: Colors.redAccent),
-                      const SizedBox(width: 6),
                       Text(
                         location,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                       ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: colors.success,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${bangla ? 'এখন' : 'Now'}: $timeStr',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceMuted,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(sheetContext).pop(),
-                  ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.blue.shade600, Colors.indigo.shade800],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          timeStr,
-                          style: const TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$temp°C',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          condition,
-                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                    const Icon(Icons.wb_sunny_rounded, size: 64, color: Colors.amberAccent),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _weatherDetailItem(context, Icons.water_drop_outlined, bangla ? 'আর্দ্রতা' : 'Humidity', '65%'),
-                  _weatherDetailItem(context, Icons.air_rounded, bangla ? 'বাতাস' : 'Wind', '12 km/h'),
-                  _weatherDetailItem(context, Icons.wb_sunny_outlined, bangla ? 'ইউভি সূচক' : 'UV Index', '3 Low'),
+                  Text(
+                    '$temp°C',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  Text(
+                    condition,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.onSurfaceMuted,
+                        ),
+                  ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: colors.surfaceVariant.withOpacity(0.5),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.health_and_safety_outlined, color: Colors.green),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        bangla
-                            ? 'আজ আবহাওয়া মনোরম। আপনার রুটিন ও হাইড্রেশন বজায় রাখুন।'
-                            : 'Pleasant weather today. Stay on track with your water intake and medication schedule.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
             ],
           ),
-        );
-      },
+          const SizedBox(height: AppSpacing.sm),
+          Divider(color: colors.outline.withOpacity(0.3), height: 1),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _detailChip(context, Icons.water_drop_outlined, bangla ? 'আর্দ্রতা: ৬৫%' : 'Humidity: 65%'),
+              _detailChip(context, Icons.air_rounded, bangla ? 'বাতাস: ১২ কিমি' : 'Wind: 12 km/h'),
+              _detailChip(context, Icons.wb_sunny_outlined, bangla ? 'ইউভি: ৩ নিম্ন' : 'UV: 3 Low'),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _weatherDetailItem(BuildContext context, IconData icon, String label, String value) {
+  Widget _detailChip(BuildContext context, IconData icon, String text) {
     final colors = context.colors;
-    return Column(
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: colors.primary, size: 22),
-        const SizedBox(height: 4),
-        Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceMuted)),
-        const SizedBox(height: 2),
-        Text(value, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+        Icon(icon, size: 14, color: colors.primary),
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+        ),
       ],
     );
   }
