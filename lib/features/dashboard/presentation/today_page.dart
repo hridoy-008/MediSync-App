@@ -1497,9 +1497,9 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                             },
                           ),
                       ],
-                    )
-                  else
-                    const SizedBox.shrink(),
+                    ),
+                  )
+                : const SizedBox.shrink(),
             ),
           ],
         ),
