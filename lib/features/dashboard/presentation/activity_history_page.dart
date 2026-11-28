@@ -200,17 +200,23 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              isBangla ? 'স্ট্যাটাস' : 'Status',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                            Row(
+                              children: [
+                                Icon(Icons.insights_rounded, size: 20, color: context.colors.primary),
+                                const SizedBox(width: AppSpacing.xs),
+                                Text(
+                                  isBangla ? 'বিভাগ অনুযায়ী স্ট্যাটাস' : 'Status Breakdown',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                            _CategoryStatRow(
+                            const SizedBox(height: AppSpacing.md),
+                            _CategoryStatCard(
                               icon: Icons.medication_outlined,
                               label: isBangla
                                   ? 'ওষুধ (Medication)'
@@ -226,8 +232,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                                       ActivityCategory.medication),
                               color: context.colors.medicine,
                             ),
-                            const SizedBox(height: 6),
-                            _CategoryStatRow(
+                            _CategoryStatCard(
                               icon: Icons.fitness_center_outlined,
                               label: isBangla
                                   ? 'ব্যায়াম (Exercise Plan)'
@@ -243,8 +248,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                                       ActivityCategory.exercise),
                               color: context.colors.secondary,
                             ),
-                            const SizedBox(height: 6),
-                            _CategoryStatRow(
+                            _CategoryStatCard(
                               icon: Icons.water_drop_outlined,
                               label: isBangla
                                   ? 'পানি (Water Tracker)'
@@ -260,8 +264,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                                       ActivityCategory.water),
                               color: context.colors.water,
                             ),
-                            const SizedBox(height: 6),
-                            _CategoryStatRow(
+                            _CategoryStatCard(
                               icon: Icons.restaurant_outlined,
                               label: isBangla ? 'খাবার (Meals)' : 'Meals',
                               completed: controller.getCategoryCompleted(
@@ -565,8 +568,8 @@ class _ActivityTile extends StatelessWidget {
   }
 }
 
-class _CategoryStatRow extends StatelessWidget {
-  const _CategoryStatRow({
+class _CategoryStatCard extends StatelessWidget {
+  const _CategoryStatCard({
     required this.icon,
     required this.label,
     required this.completed,
@@ -586,54 +589,101 @@ class _CategoryStatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final targetValue = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: targetValue),
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 900),
       curve: Curves.easeInOutCubic,
       builder: (context, animValue, child) {
         final animatedPercent = (animValue * 100).round();
-        return Row(
-          children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        return Container(
+          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.06),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: color.withOpacity(0.2), width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(label,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(fontWeight: FontWeight.w600)),
-                      Text('$animatedPercent% ($completed/$total)',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                  fontWeight: FontWeight.bold, color: color)),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: color.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Icon(icon, size: 18, color: color),
                   ),
-                  const SizedBox(height: 3),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      value: animValue,
-                      minHeight: 6,
-                      backgroundColor: context.colors.surfaceVariant,
-                      valueColor: AlwaysStoppedAnimation(color),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: color.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      '$animatedPercent%',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: animValue,
+                  minHeight: 8,
+                  backgroundColor: colors.surfaceVariant,
+                  valueColor: AlwaysStoppedAnimation(color),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${banglaLabel(context)}: $completed / $total',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.onSurfaceMuted,
+                        ),
+                  ),
+                  if (missed > 0)
+                    Text(
+                      'Missed: $missed',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: colors.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );
+  }
+
+  String banglaLabel(BuildContext context) {
+    final isBangla = Get.isRegistered<LocaleController>() &&
+        Get.find<LocaleController>().isBangla;
+    return isBangla ? 'সম্পন্ন' : 'Completed';
   }
 }
