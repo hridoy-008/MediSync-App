@@ -717,15 +717,26 @@ class _CategoryStatCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          if (missed > 0)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(Icons.check_circle_outline, size: 14, color: colors.success),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '${banglaLabel(context)}: $completed / $total',
+                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                          color: colors.onSurfaceMuted,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              if (missed > 0)
+                                Row(
                                   children: [
-                                    Icon(Icons.error_outline, size: 13, color: colors.danger),
+                                    Icon(Icons.error_outline, size: 14, color: colors.danger),
                                     const SizedBox(width: 4),
                                     Text(
                                       'Missed: $missed',
@@ -736,8 +747,8 @@ class _CategoryStatCard extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                              ),
-                            ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
