@@ -217,7 +217,11 @@ class _TodayPageState extends State<TodayPage> {
                             missedLabel: l.missed,
                             isActionable: true,
                             isConfirmed: isConfirmed,
-                            onTaken: () => _showMathVerificationDialog(
+                            onTaken: () {
+                              if (!isToday) {
+                                controller.act(item, ReminderAction.taken);
+                              } else {
+                                _showMathVerificationDialog(
                                   context: context,
                                   activityTitle: item.reminder.title,
                                   targetStatus: ReminderStatus.taken,
@@ -226,8 +230,14 @@ class _TodayPageState extends State<TodayPage> {
                                   isBangla: bangla,
                                   onVerified: () => controller.act(
                                       item, ReminderAction.taken),
-                                ),
-                            onSnooze: () => _showMathVerificationDialog(
+                                );
+                              }
+                            },
+                            onSnooze: () {
+                              if (!isToday) {
+                                controller.act(item, ReminderAction.snoozed);
+                              } else {
+                                _showMathVerificationDialog(
                                   context: context,
                                   activityTitle: item.reminder.title,
                                   targetStatus: ReminderStatus.snoozed,
@@ -236,8 +246,14 @@ class _TodayPageState extends State<TodayPage> {
                                   isBangla: bangla,
                                   onVerified: () => controller.act(
                                       item, ReminderAction.snoozed),
-                                ),
-                            onSkip: () => _showMathVerificationDialog(
+                                );
+                              }
+                            },
+                            onSkip: () {
+                              if (!isToday) {
+                                controller.act(item, ReminderAction.skipped);
+                              } else {
+                                _showMathVerificationDialog(
                                   context: context,
                                   activityTitle: item.reminder.title,
                                   targetStatus: ReminderStatus.skipped,
@@ -246,8 +262,14 @@ class _TodayPageState extends State<TodayPage> {
                                   isBangla: bangla,
                                   onVerified: () => controller.act(
                                       item, ReminderAction.skipped),
-                                ),
-                            onMissed: () => _showMathVerificationDialog(
+                                );
+                              }
+                            },
+                            onMissed: () {
+                              if (!isToday) {
+                                controller.act(item, ReminderAction.missed);
+                              } else {
+                                _showMathVerificationDialog(
                                   context: context,
                                   activityTitle: item.reminder.title,
                                   targetStatus: ReminderStatus.missed,
@@ -256,7 +278,9 @@ class _TodayPageState extends State<TodayPage> {
                                   isBangla: bangla,
                                   onVerified: () => controller.act(
                                       item, ReminderAction.missed),
-                                ),
+                                );
+                              }
+                            },
                             stockCount: item.reminder.stockCount,
                             isLowStock: item.reminder.isLowStock,
                             completedCount: completedCount,
