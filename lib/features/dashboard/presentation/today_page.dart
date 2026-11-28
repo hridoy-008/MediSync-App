@@ -698,7 +698,7 @@ class _ExercisePlanCard extends GetView<DashboardController> {
   }
 }
 
-class _WeatherTimeCard extends StatelessWidget {
+class _WeatherTimeCard extends GetView<DashboardController> {
   const _WeatherTimeCard({required this.bangla});
   final bool bangla;
 
@@ -707,121 +707,125 @@ class _WeatherTimeCard extends StatelessWidget {
     final colors = context.colors;
     final now = DateTime.now();
     final timeStr = TimeFormat.fromDateTime(now, bangla: bangla);
-
-    const temp = 29;
-    final condition = bangla ? 'রোদ ও পরিষ্কার আকাশ' : 'Sunny & Clear Skies';
     final location = bangla ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh';
 
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            colors.primary.withOpacity(0.12),
-            colors.surfaceVariant.withOpacity(0.4),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return Obx(() {
+      final temp = controller.currentTemperature.value;
+      final condition = controller.weatherCondition.value;
+      final humidity = controller.weatherHumidity.value;
+      final wind = controller.weatherWind.value;
+
+      return Container(
+        margin: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
         ),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: colors.primary.withOpacity(0.25), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withOpacity(0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              colors.primary.withOpacity(0.12),
+              colors.surfaceVariant.withOpacity(0.4),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: colors.primary.withOpacity(0.2),
-                      shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: colors.primary.withOpacity(0.25), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: colors.primary.withOpacity(0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.wb_sunny_rounded, color: Colors.amber, size: 24),
                     ),
-                    child: const Icon(Icons.wb_sunny_rounded, color: Colors.amber, size: 24),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        location,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: colors.success,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${bangla ? 'এখন' : 'Now'}: $timeStr',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: colors.onSurfaceMuted,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '$temp°C',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.bold,
+                    const SizedBox(width: AppSpacing.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          location,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
-                  ),
-                  Text(
-                    condition,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceMuted,
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: colors.success,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${bangla ? 'এখন' : 'Now'}: $timeStr',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceMuted,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
                         ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Divider(color: colors.outline.withOpacity(0.3), height: 1),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _detailChip(context, Icons.water_drop_outlined, bangla ? 'আর্দ্রতা: ৬৫%' : 'Humidity: 65%'),
-              _detailChip(context, Icons.air_rounded, bangla ? 'বাতাস: ১২ কিমি' : 'Wind: 12 km/h'),
-              _detailChip(context, Icons.wb_sunny_outlined, bangla ? 'ইউভি: ৩ নিম্ন' : 'UV: 3 Low'),
-            ],
-          ),
-        ],
-      ),
-    );
+                      ],
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '$temp°C',
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                    Text(
+                      condition,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: colors.onSurfaceMuted,
+                          ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Divider(color: colors.outline.withOpacity(0.3), height: 1),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _detailChip(context, Icons.water_drop_outlined, '${bangla ? 'আর্দ্রতা' : 'Humidity'}: $humidity'),
+                _detailChip(context, Icons.air_rounded, '${bangla ? 'বাতাস' : 'Wind'}: $wind'),
+                _detailChip(context, Icons.wb_sunny_outlined, bangla ? 'ইউভি: ৩ নিম্ন' : 'UV: 3 Low'),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _detailChip(BuildContext context, IconData icon, String text) {

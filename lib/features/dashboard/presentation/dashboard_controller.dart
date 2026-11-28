@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 
 import '../../../core/data/local_store.dart';
 import '../../../core/design_system/app_theme.dart';
@@ -75,6 +77,55 @@ class DashboardController extends GetxController {
   final Rxn<ExercisePlan> exercisePlan = Rxn<ExercisePlan>();
   final completedExercises = <String>[].obs;
 
+  // Live Weather State (Open-Meteo API - matches device weather app data)
+  final currentTemperature = 29.obs;
+  final weatherCondition = 'Sunny & Clear Skies'.obs;
+  final weatherHumidity = '65%'.obs;
+  final weatherWind = '12 km/h'.obs;
+  final weatherLocation = 'Dhaka, Bangladesh'.obs;
+  final isWeatherLoading = false.obs;
+
+  Future<void> fetchLiveWeather() async {
+    try {
+      isWeatherLoading.value = true;
+      final response = await http.get(Uri.parse(
+          'https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m'));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final current = data['current'];
+        if (current != null) {
+          currentTemperature.value = (current['temperature_2m'] as num).round();
+          final humidityVal = current['relative_humidity_2m'];
+          if (humidityVal != null) {
+            weatherHumidity.value = '$humidityVal%';
+          }
+          final windVal = current['wind_speed_10m'];
+          if (windVal != null) {
+            weatherWind.value = '$windVal km/h';
+          }
+          final code = current['weather_code'] as int? ?? 0;
+          final isBangla = Get.isRegistered<LocaleController>() &&
+              Get.find<LocaleController>().isBangla;
+          weatherCondition.value = _weatherDescription(code, isBangla);
+        }
+      }
+    } catch (_) {
+      // Fallback silently if offline
+    } finally {
+      isWeatherLoading.value = false;
+    }
+  }
+
+  String _weatherDescription(int code, bool bangla) {
+    return switch (code) {
+      0 => bangla ? 'রোদ ও পরিষ্কার আকাশ' : 'Sunny & Clear Skies',
+      1 || 2 || 3 => bangla ? 'আংশিক মেঘলা' : 'Partly Cloudy',
+      45 || 48 => bangla ? 'কুয়াশাচ্ছন্ন' : 'Foggy',
+      51 || 53 || 55 || 61 || 63 || 65 => bangla ? 'বৃষ্টিপাত' : 'Rain Showers',
+      _ => bangla ? 'মনোরম আবহাওয়া' : 'Pleasant Weather',
+    };
+  }
+
   // Google Calendar Integration
   final googleCalendarEvents = <GoogleCalendarEvent>[].obs;
   final isGoogleCalendarConnected = false.obs;
@@ -135,6 +186,7 @@ class DashboardController extends GetxController {
     _reminders.watchAll().listen((_) => loadDate());
     _reminders.watchLogs().listen((_) => loadDate());
     loadDate();
+    fetchLiveWeather();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (isTodaySelected) {
         currentTime.value = DateTime.now();
