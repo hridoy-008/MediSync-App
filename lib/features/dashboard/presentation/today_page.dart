@@ -1251,6 +1251,15 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
     final descController = TextEditingController();
     var selectedDate = controller.selectedDate.value;
     TimeOfDay selectedTime = const TimeOfDay(hour: 10, minute: 0);
+    String selectedCategory = 'Doctor';
+    final categories = ['Doctor', 'Hospital', 'Lab Test', 'Dental', 'General'];
+    final categoryIcons = {
+      'Doctor': Icons.medical_services_rounded,
+      'Hospital': Icons.local_hospital_rounded,
+      'Lab Test': Icons.biotech_rounded,
+      'Dental': Icons.healing_rounded,
+      'General': Icons.event_available_rounded,
+    };
 
     showModalBottomSheet<void>(
       context: context,
@@ -1296,6 +1305,31 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                         onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    bangla ? 'ক্যাটেগরি নির্বাচন করুন' : 'Select Category',
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: categories.map((cat) {
+                        final isSel = selectedCategory == cat;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            avatar: Icon(categoryIcons[cat], size: 16, color: isSel ? Colors.white : Colors.blue),
+                            label: Text(cat),
+                            selected: isSel,
+                            selectedColor: Colors.blue,
+                            labelStyle: TextStyle(color: isSel ? Colors.white : colors.onSurface),
+                            onSelected: (_) => setStateModal(() => selectedCategory = cat),
+                          ),
+                        );
+                      }).toList(),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextField(
@@ -1373,6 +1407,17 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                               backgroundColor: Colors.red, colorText: Colors.white);
                           return;
                         }
+                        final prefix = switch (selectedCategory) {
+                          'Doctor' => '🩺 ',
+                          'Hospital' => '🏥 ',
+                          'Lab Test' => '🔬 ',
+                          'Dental' => '🦷 ',
+                          _ => '📅 ',
+                        };
+                        final finalTitle = title.startsWith('🩺') || title.startsWith('🏥') || title.startsWith('🔬') || title.startsWith('🦷') || title.startsWith('📅')
+                            ? title
+                            : '$prefix$title';
+
                         final start = DateTime(
                           selectedDate.year,
                           selectedDate.month,
@@ -1383,7 +1428,7 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                         final end = start.add(const Duration(minutes: 30));
                         final newEvent = GoogleCalendarEvent(
                           id: 'custom_appt_${DateTime.now().millisecondsSinceEpoch}',
-                          title: title,
+                          title: finalTitle,
                           startTime: start,
                           endTime: end,
                           description: descController.text.trim().isEmpty ? null : descController.text.trim(),
@@ -1400,6 +1445,16 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                           list.add(newEvent.toMap());
                           await LocalStore.instance.singletons.put(cacheKey, {'events': list});
                         }
+
+                        final nativeCalEvent = Event(
+                          title: finalTitle,
+                          description: descController.text.trim().isEmpty ? 'Doctor Appointment / Hospital Checkup' : descController.text.trim(),
+                          location: selectedCategory,
+                          startDate: start,
+                          endDate: end,
+                          allDay: false,
+                        );
+                        Add2Calendar.addEvent2Cal(nativeCalEvent);
 
                         Navigator.of(sheetContext).pop();
                         Get.snackbar(
@@ -1585,10 +1640,30 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
           return false;
         }
 
-        return AppCard(
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.blue.withOpacity(0.09),
+                Colors.indigo.withOpacity(0.03),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: Colors.blue.withOpacity(0.3), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.blue.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
