@@ -811,7 +811,7 @@ class _CurrentTimeIndicator extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.surface,
             borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadius.xl),
+              top: Radius.circular(AppRadius.lg),
             ),
           ),
           child: Column(
