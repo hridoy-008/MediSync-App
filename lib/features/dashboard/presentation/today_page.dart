@@ -1512,7 +1512,10 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                       ],
                     ),
                   )
-                : const SizedBox.shrink(),
+                : const SizedBox(
+                    key: ValueKey('disconnected'),
+                    child: SizedBox.shrink(),
+                  ),
             ),
           ],
         ),
