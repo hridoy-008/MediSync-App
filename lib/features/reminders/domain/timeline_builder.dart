@@ -22,8 +22,10 @@ class TimelineBuilder {
     final targetDay = DateTime(day.year, day.month, day.day);
     final dayStart = targetDay;
     final dayEnd = dayStart.add(const Duration(days: 1));
-    final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day);
+    final referenceNow = (day.hour != 0 || day.minute != 0 || day.second != 0)
+        ? day
+        : DateTime.now();
+    final todayStart = DateTime(referenceNow.year, referenceNow.month, referenceNow.day);
     final isPastDay = targetDay.isBefore(todayStart);
 
     // Map reminders by id
@@ -51,8 +53,16 @@ class TimelineBuilder {
     for (final r in reminders.where((r) => r.enabled)) {
       for (final t in r.recurrence.occurrencesBetween(dayStart, dayEnd)) {
         // Find matching log for this reminder occurrence on this day
-        ReminderLog? matchedLog = dayLogs.firstWhereOrNull(
-            (l) => l.reminderId == r.id && !processedLogIds.contains(l.id));
+        ReminderLog? matchedLog = dayLogs.firstWhereOrNull((l) {
+          if (processedLogIds.contains(l.id)) return false;
+          final lId = l.reminderId.toLowerCase();
+          final rId = r.id.toLowerCase();
+          final refId = (r.refId ?? '').toLowerCase();
+          return lId == rId ||
+              (refId.isNotEmpty && lId == refId) ||
+              lId.contains(rId) ||
+              rId.contains(lId);
+        });
 
         final bool isMeal = r.isMeal;
 
@@ -76,7 +86,7 @@ class TimelineBuilder {
           status = ReminderStatus.missed;
         } else if (targetDay == todayStart) {
           final graceEnd = t.add(Duration(minutes: r.graceWindowMins));
-          if (now.isAfter(graceEnd)) {
+          if (referenceNow.isAfter(graceEnd)) {
             status = ReminderStatus.missed;
           } else {
             status = ReminderStatus.pending;
