@@ -51,19 +51,7 @@ class TimelineBuilder {
     for (final r in reminders.where((r) => r.enabled)) {
       for (final t in r.recurrence.occurrencesBetween(dayStart, dayEnd)) {
         // Find matching log for this reminder occurrence on this day
-        ReminderLog? matchedLog;
-        for (final l in dayLogs) {
-          if (l.reminderId == r.id && !processedLogIds.contains(l.id)) {
-            final lTime = l.scheduledTime.toLocal();
-            // Match within same hour/time window or exact time
-            if (lTime.hour == t.hour || (lTime.hour - t.hour).abs() <= 6) {
-              matchedLog = l;
-              break;
-            }
-          }
-        }
-        // If not matched by exact time, match any remaining unconsumed log for this reminder
-        matchedLog ??= dayLogs.firstWhereOrNull(
+        ReminderLog? matchedLog = dayLogs.firstWhereOrNull(
             (l) => l.reminderId == r.id && !processedLogIds.contains(l.id));
 
         final bool isMeal = r.isMeal;
