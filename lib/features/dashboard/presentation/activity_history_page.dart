@@ -675,38 +675,24 @@ class _CategoryStatCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
+                      if (missed > 0)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.check_circle_outline, size: 14, color: colors.success),
+                              Icon(Icons.error_outline, size: 14, color: colors.danger),
                               const SizedBox(width: 4),
                               Text(
-                                '${banglaLabel(context)}: $completed / $total',
+                                'Missed: $missed',
                                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: colors.onSurfaceMuted,
-                                      fontWeight: FontWeight.w500,
+                                      color: colors.danger,
+                                      fontWeight: FontWeight.bold,
                                     ),
                               ),
                             ],
                           ),
-                          if (missed > 0)
-                            Row(
-                              children: [
-                                Icon(Icons.error_outline, size: 14, color: colors.danger),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Missed: $missed',
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                        color: colors.danger,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
+                        ),
                     ],
                   ),
                 ),
