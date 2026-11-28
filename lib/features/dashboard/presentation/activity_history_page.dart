@@ -594,109 +594,156 @@ class _CategoryStatCard extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: targetValue),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeInOutCubic,
+      duration: const Duration(milliseconds: 1000),
+      curve: Curves.easeOutBack,
       builder: (context, animValue, child) {
         final animatedPercent = (animValue * 100).round();
+        final isComplete = animatedPercent >= 100;
+
         return Container(
           margin: const EdgeInsets.only(bottom: AppSpacing.md),
           decoration: BoxDecoration(
             color: colors.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: color.withOpacity(0.3), width: 1.2),
+            border: Border.all(
+              color: isComplete ? color : color.withOpacity(0.3),
+              width: isComplete ? 1.5 : 1.2,
+            ),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.08),
-                blurRadius: 10,
+                color: color.withOpacity(isComplete ? 0.15 : 0.08),
+                blurRadius: isComplete ? 12 : 10,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
-          child: ClipRRect(
+          child: Material(
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 5,
-                  child: Container(color: color),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: color.withOpacity(0.18),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(icon, size: 20, color: color),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              onTap: () {
+                Get.snackbar(
+                  label,
+                  isBangla(context)
+                      ? 'সম্পন্ন: $completed / $total ডোজ (${animatedPercent}%)'
+                      : 'Completed: $completed / $total doses ($animatedPercent%)',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: color.withOpacity(0.9),
+                  colorText: Colors.white,
+                  duration: const Duration(seconds: 2),
+                );
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 6,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [color, color.withOpacity(0.6)],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              label,
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: color.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(AppRadius.pill),
-                              border: Border.all(color: color.withOpacity(0.3)),
-                            ),
-                            child: Text(
-                              '$animatedPercent%',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: color,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: animValue,
-                          minHeight: 8,
-                          backgroundColor: colors.surfaceVariant,
-                          valueColor: AlwaysStoppedAnimation(color),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      if (missed > 0)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Icon(Icons.error_outline, size: 14, color: colors.danger),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Missed: $missed',
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: colors.danger,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                              Container(
+                                padding: const EdgeInsets.all(9),
+                                decoration: BoxDecoration(
+                                  color: color.withOpacity(0.2),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(icon, size: 20, color: color),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  label,
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ),
+                              if (isComplete)
+                                Container(
+                                  margin: const EdgeInsets.only(right: 6),
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: colors.success.withOpacity(0.2),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(Icons.star_rounded, size: 14, color: colors.success),
+                                ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [color.withOpacity(0.2), color.withOpacity(0.1)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                                  border: Border.all(color: color.withOpacity(0.4), width: 1),
+                                ),
+                                child: Text(
+                                  '$animatedPercent%',
+                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                        color: color,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                    ],
-                  ),
+                          const SizedBox(height: AppSpacing.md),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: animValue,
+                              minHeight: 8,
+                              backgroundColor: colors.surfaceVariant,
+                              valueColor: AlwaysStoppedAnimation(color),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          if (missed > 0)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.error_outline, size: 13, color: colors.danger),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Missed: $missed',
+                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                            color: colors.danger,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -704,9 +751,8 @@ class _CategoryStatCard extends StatelessWidget {
     );
   }
 
-  String banglaLabel(BuildContext context) {
-    final isBangla = Get.isRegistered<LocaleController>() &&
+  bool isBangla(BuildContext context) {
+    return Get.isRegistered<LocaleController>() &&
         Get.find<LocaleController>().isBangla;
-    return isBangla ? 'সম্পন্ন' : 'Completed';
   }
 }
