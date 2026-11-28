@@ -1236,7 +1236,7 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
     } else if (lower.contains('test') || lower.contains('lab') || lower.contains('blood') || lower.contains('টেস্ট')) {
       return Icons.biotech_rounded;
     } else if (lower.contains('dental') || lower.contains('teeth') || lower.contains('দাঁত')) {
-      return Icons.dental_services_rounded;
+      return Icons.healing_rounded;
     } else if (lower.contains('eye') || lower.contains('vision') || lower.contains('চোখ')) {
       return Icons.remove_red_eye_rounded;
     } else if (lower.contains('exercise') || lower.contains('gym') || lower.contains('ব্যায়াম')) {
