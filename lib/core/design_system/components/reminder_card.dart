@@ -337,12 +337,11 @@ class ReminderCard extends StatelessWidget {
               ),
             );
           }(),
-          if (!isConfirmed &&
-              (onTaken != null ||
-                  onMissed != null ||
-                  !isActionable ||
-                  onSnooze != null ||
-                  onSkip != null)) ...[
+          if (onTaken != null ||
+              onMissed != null ||
+              !isActionable ||
+              onSnooze != null ||
+              onSkip != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
