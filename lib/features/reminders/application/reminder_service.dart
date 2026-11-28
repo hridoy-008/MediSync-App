@@ -126,9 +126,7 @@ class ReminderService {
         final sTime = scheduledTime.toLocal();
         if (lTime.year == sTime.year &&
             lTime.month == sTime.month &&
-            lTime.day == sTime.day &&
-            lTime.hour == sTime.hour &&
-            (lTime.minute - sTime.minute).abs() <= 15) {
+            lTime.day == sTime.day) {
           await _repo.deleteLog(l.id);
         }
       }
