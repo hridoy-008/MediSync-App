@@ -1281,10 +1281,11 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                 borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(AppRadius.lg)),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1474,8 +1475,10 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                   ),
                 ],
               ),
-            );
-          },
+            ),
+          ],
+        );
+      },
         );
       },
     );
@@ -1676,7 +1679,7 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                           color: Colors.blue.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
-                        child: const Icon(Icons.event_note_rounded,
+                        child: const Icon(Icons.calendar_month_rounded,
                             color: Colors.blue, size: 20),
                       ),
                       const SizedBox(width: AppSpacing.xs + 2),
