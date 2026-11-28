@@ -354,6 +354,59 @@ class DashboardController extends GetxController {
   }
 
   Future<void> act(TimelineItem item, ReminderAction action) async {
+    final status = switch (action) {
+      ReminderAction.taken => ReminderStatus.taken,
+      ReminderAction.snoozed => ReminderStatus.snoozed,
+      ReminderAction.skipped => ReminderStatus.skipped,
+      ReminderAction.missed => ReminderStatus.missed,
+    };
+
+    // Optimistic instant UI update
+    final newLog = ReminderLog(
+      id: 'log_${item.reminder.id}_${item.scheduledTime.millisecondsSinceEpoch}',
+      reminderId: item.reminder.id,
+      type: item.reminder.type,
+      scheduledTime: item.scheduledTime,
+      firedAt: item.scheduledTime,
+      confirmedAt: DateTime.now(),
+      action: action,
+      status: status,
+    );
+
+    logs.removeWhere((l) =>
+        l.reminderId == item.reminder.id &&
+        l.scheduledTime.toLocal().year == item.scheduledTime.toLocal().year &&
+        l.scheduledTime.toLocal().month == item.scheduledTime.toLocal().month &&
+        l.scheduledTime.toLocal().day == item.scheduledTime.toLocal().day);
+    logs.add(newLog);
+
+    final reminders = (await _reminders.getAll()).valueOrNull ?? const [];
+    final meals = (await _config.getMeals()).valueOrNull ?? const [];
+    DietPlan? dietPlan;
+    if (LocalStore.instance.isReady) {
+      final rawDiet = LocalStore.instance.singletons.get('diet_plan');
+      if (rawDiet != null) {
+        try {
+          dietPlan = DietPlan.fromMap(LocalStore.normalize(rawDiet));
+        } catch (_) {}
+      }
+    }
+
+    final items = _builder.buildForDay(
+      reminders: reminders,
+      logs: logs,
+      day: selectedDate.value,
+      meals: meals,
+      dietPlan: dietPlan,
+    );
+    timeline.assignAll(items);
+    takenCount.value =
+        items.where((i) => i.status == ReminderStatus.taken).length;
+    missedCount.value =
+        items.where((i) => i.status == ReminderStatus.missed).length;
+    snoozedCount.value =
+        items.where((i) => i.status == ReminderStatus.snoozed).length;
+
     await _service.logAction(
       reminder: item.reminder,
       scheduledTime: item.scheduledTime,
@@ -361,12 +414,9 @@ class DashboardController extends GetxController {
     );
     await loadDate();
 
-    final status = switch (action) {
-      ReminderAction.taken => ReminderStatus.taken,
-      ReminderAction.snoozed => ReminderStatus.snoozed,
-      ReminderAction.skipped => ReminderStatus.skipped,
-      ReminderAction.missed => ReminderStatus.missed,
-    };
+    if (Get.isRegistered<ActivityHistoryController>()) {
+      Get.find<ActivityHistoryController>().loadLogs();
+    }
 
     final isBangla = Get.isRegistered<LocaleController>() &&
         Get.find<LocaleController>().isBangla;
