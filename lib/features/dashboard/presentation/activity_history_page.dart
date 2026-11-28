@@ -62,7 +62,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                   ),
                   child: Column(
                     children: [
-                      // 7 Days / 15 Days Filter Row
+                      // 7 Days / 15 Days / 30 Days Filter Row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -75,7 +75,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                               }
                             },
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                          const SizedBox(width: AppSpacing.xs),
                           ChoiceChip(
                             label: Text(l.filter15Days),
                             selected: filter == ActivityFilterWindow.days15 && selectedDate == null,
@@ -85,8 +85,18 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                               }
                             },
                           ),
+                          const SizedBox(width: AppSpacing.xs),
+                          ChoiceChip(
+                            label: Text(isBangla ? '৩০ দিন (১ মাস)' : '30 Days (1 Mo)'),
+                            selected: filter == ActivityFilterWindow.days30 && selectedDate == null,
+                            onSelected: (val) {
+                              if (val) {
+                                controller.setFilter(ActivityFilterWindow.days30);
+                              }
+                            },
+                          ),
                           if (selectedDate != null) ...[
-                            const SizedBox(width: AppSpacing.sm),
+                            const SizedBox(width: AppSpacing.xs),
                             ActionChip(
                               avatar: const Icon(Icons.clear, size: 16),
                               label: Text(isBangla ? 'সব তারিখ' : 'All Dates'),
@@ -140,7 +150,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                CrossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     selectedDate != null
@@ -167,6 +177,96 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                                   ),
                                 ],
                               ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppCard(
+                        child: Column(
+                          CrossAxisAlignment: CrossAxisAlignment.start,
+                          Children: [
+                            Text(
+                              isBangla
+                                  ? 'প্ল্যান অনুযায়ী সম্পন্ন ও মিসড পরিসংখ্যান'
+                                  : 'Per-Plan Completion & Missed Stats',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxHeight: 12)),
+                            _CategoryStatRow(
+                              Icon: Icons.medication_outlined,
+                              Label: isBangla
+                                  ? 'ওষুধ (Medication)'
+                                  : 'Medication',
+                              Completed: controller.getCategoryCompleted(
+                                  ActivityCategory.medication),
+                              Missed: controller.getCategoryMissed(
+                                  ActivityCategory.medication),
+                              Total: controller.getCategoryTotal(
+                                  ActivityCategory.medication),
+                              Percentage: controller
+                                  .getCategoryCompletionPercentage(
+                                      ActivityCategory.medication),
+                              Color: context.colors.medicine,
+                            ),
+                            ConstrainedBox(
+                                constraints: const BoxConstraints(maxHeight: 6)),
+                            _CategoryStatRow(
+                              Icon: Icons.fitness_center_outlined,
+                              Label: isBangla
+                                  ? 'ব্যায়াম (Exercise Plan)'
+                                  : 'Exercise Plan',
+                              Completed: controller.getCategoryCompleted(
+                                  ActivityCategory.exercise),
+                              Missed: controller.getCategoryMissed(
+                                  ActivityCategory.exercise),
+                              Total: controller.getCategoryTotal(
+                                  ActivityCategory.exercise),
+                              Percentage: controller
+                                  .getCategoryCompletionPercentage(
+                                      ActivityCategory.exercise),
+                              Color: context.colors.secondary,
+                            ),
+                            ConstrainedBox(
+                                constraints: const BoxConstraints(maxHeight: 6)),
+                            _CategoryStatRow(
+                              Icon: Icons.water_drop_outlined,
+                              Label: isBangla
+                                  ? 'পানি (Water Tracker)'
+                                  : 'Water Tracker',
+                              Completed: controller.getCategoryCompleted(
+                                  ActivityCategory.water),
+                              Missed: controller.getCategoryMissed(
+                                  ActivityCategory.water),
+                              Total: controller.getCategoryTotal(
+                                  ActivityCategory.water),
+                              Percentage: controller
+                                  .getCategoryCompletionPercentage(
+                                      ActivityCategory.water),
+                              Color: context.colors.water,
+                            ),
+                            ConstrainedBox(
+                                constraints: const BoxConstraints(maxHeight: 6)),
+                            _CategoryStatRow(
+                              Icon: Icons.restaurant_outlined,
+                              Label: isBangla ? 'খাবার (Meals)' : 'Meals',
+                              Completed: controller.getCategoryCompleted(
+                                  ActivityCategory.meal),
+                              Missed: controller.getCategoryMissed(
+                                  ActivityCategory.meal),
+                              Total: controller
+                                  .getCategoryTotal(ActivityCategory.meal),
+                              Percentage: controller
+                                  .getCategoryCompletionPercentage(
+                                      ActivityCategory.meal),
+                              Color: context.colors.meal,
                             ),
                           ],
                         ),
@@ -454,6 +554,68 @@ class _ActivityTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CategoryStatRow extends StatelessWidget {
+  const _CategoryStatRow({
+    required this.icon,
+    required this.label,
+    required this.completed,
+    required this.missed,
+    required this.total,
+    required this.percentage,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final int completed;
+  final int missed;
+  final int total;
+  final int percentage;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(label,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text('$percentage% ($completed/$total)',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.bold, color: color)),
+                ],
+              ),
+              const SizedBox(height: 3),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  value: total == 0
+                      ? 0.0
+                      : (completed / total).clamp(0.0, 1.0),
+                  minHeight: 5,
+                  backgroundColor: context.colors.surfaceVariant,
+                  valueColor: AlwaysStoppedAnimation(color),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

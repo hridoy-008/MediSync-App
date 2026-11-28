@@ -11,7 +11,7 @@ import '../../../domain/repositories/reminder_repository.dart';
 import '../../bmi_plan/domain/plan_generator.dart';
 import '../domain/activity_entry.dart';
 
-enum ActivityFilterWindow { days7, days15 }
+enum ActivityFilterWindow { days7, days15, days30 }
 
 class ActivityHistoryController extends GetxController {
   ActivityHistoryController({
@@ -69,9 +69,34 @@ class ActivityHistoryController extends GetxController {
   List<DateTime> get availableFixedDates {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final count = selectedFilter.value == ActivityFilterWindow.days7 ? 7 : 15;
+    final count = switch (selectedFilter.value) {
+      ActivityFilterWindow.days7 => 7,
+      ActivityFilterWindow.days15 => 15,
+      ActivityFilterWindow.days30 => 30,
+    };
     return List.generate(count, (index) => today.subtract(Duration(days: index)));
   }
+
+  int getCategoryCompletionPercentage(ActivityCategory category) {
+    final catEntries =
+        displayedActivities.where((a) => a.category == category).toList();
+    if (catEntries.isEmpty) return 0;
+    final completed =
+        catEntries.where((a) => a.status == ActivityStatus.completed).length;
+    return ((completed / catEntries.length) * 100).round();
+  }
+
+  int getCategoryTotal(ActivityCategory category) =>
+      displayedActivities.where((a) => a.category == category).length;
+
+  int getCategoryCompleted(ActivityCategory category) => displayedActivities
+      .where((a) =>
+          a.category == category && a.status == ActivityStatus.completed)
+      .length;
+
+  int getCategoryMissed(ActivityCategory category) => displayedActivities
+      .where((a) => a.category == category && a.status == ActivityStatus.missed)
+      .length;
 
   @override
   void onInit() {
@@ -129,10 +154,14 @@ class ActivityHistoryController extends GetxController {
       // Exactly 7 calendar days: Today + 6 previous days
       minCalendarDay = todayCalendarDay.subtract(const Duration(days: 6));
       daysCount = 7;
-    } else {
+    } else if (selectedFilter.value == ActivityFilterWindow.days15) {
       // Exactly 15 calendar days: Today + 14 previous days
       minCalendarDay = todayCalendarDay.subtract(const Duration(days: 14));
       daysCount = 15;
+    } else {
+      // Exactly 30 calendar days (1 month): Today + 29 previous days
+      minCalendarDay = todayCalendarDay.subtract(const Duration(days: 29));
+      daysCount = 30;
     }
 
     _log.d('Loading history logs. Window: $daysCount days ($minCalendarDay to $todayCalendarDay)');
