@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:add_2_calendar/add_2_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -1226,6 +1227,24 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
   const _GoogleCalendarCard({required this.l});
   final AppLocalizations l;
 
+  IconData _iconForEvent(String title) {
+    final lower = title.toLowerCase();
+    if (lower.contains('dr') || lower.contains('doctor') || lower.contains('ডাক্তার')) {
+      return Icons.medical_services_rounded;
+    } else if (lower.contains('hospital') || lower.contains('clinic') || lower.contains('হাসপাতাল')) {
+      return Icons.local_hospital_rounded;
+    } else if (lower.contains('test') || lower.contains('lab') || lower.contains('blood') || lower.contains('টেস্ট')) {
+      return Icons.biotech_rounded;
+    } else if (lower.contains('dental') || lower.contains('teeth') || lower.contains('দাঁত')) {
+      return Icons.dental_services_rounded;
+    } else if (lower.contains('eye') || lower.contains('vision') || lower.contains('চোখ')) {
+      return Icons.remove_red_eye_rounded;
+    } else if (lower.contains('exercise') || lower.contains('gym') || lower.contains('ব্যায়াম')) {
+      return Icons.fitness_center_rounded;
+    }
+    return Icons.event_available_rounded;
+  }
+
   void _showAddAppointmentDialog(
       BuildContext context, DashboardController controller, bool bangla) {
     final titleController = TextEditingController();
@@ -1708,15 +1727,16 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Container(
-                                          width: 8,
-                                          height: 8,
-                                          margin: const EdgeInsets.only(
-                                              top: 5, right: 8),
+                                          padding: const EdgeInsets.all(6),
+                                          margin: const EdgeInsets.only(right: 8),
                                           decoration: BoxDecoration(
-                                            color: conflict
-                                                ? Colors.orange
-                                                : Colors.blue,
+                                            color: (conflict ? Colors.orange : Colors.blue).withOpacity(0.18),
                                             shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(
+                                            _iconForEvent(e.title),
+                                            size: 16,
+                                            color: conflict ? Colors.orange : Colors.blue,
                                           ),
                                         ),
                                         Expanded(
