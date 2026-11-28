@@ -29,12 +29,16 @@ class TimelineBuilder {
     // Map reminders by id
     final reminderMap = {for (final r in reminders) r.id: r};
 
-    // Filter logs strictly for this calendar day
+    // Filter logs strictly for this calendar day by scheduledTime or confirmedAt
     final dayLogs = logs.where((l) {
-      final t = (l.confirmedAt ?? l.scheduledTime).toLocal();
-      return t.year == targetDay.year &&
-          t.month == targetDay.month &&
-          t.day == targetDay.day;
+      final sTime = l.scheduledTime.toLocal();
+      final cTime = (l.confirmedAt ?? l.scheduledTime).toLocal();
+      return (sTime.year == targetDay.year &&
+              sTime.month == targetDay.month &&
+              sTime.day == targetDay.day) ||
+             (cTime.year == targetDay.year &&
+              cTime.month == targetDay.month &&
+              cTime.day == targetDay.day);
     }).toList();
 
     final items = <TimelineItem>[];
@@ -52,7 +56,7 @@ class TimelineBuilder {
           if (l.reminderId == r.id && !processedLogIds.contains(l.id)) {
             final lTime = l.scheduledTime.toLocal();
             // Match within same hour/time window or exact time
-            if (lTime.hour == t.hour && (lTime.minute - t.minute).abs() <= 15) {
+            if (lTime.hour == t.hour || (lTime.hour - t.hour).abs() <= 3) {
               matchedLog = l;
               break;
             }
