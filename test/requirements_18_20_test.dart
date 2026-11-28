@@ -27,8 +27,8 @@ void main() {
 
       final reminder = Reminder(
         id: 'rem_lunch',
-        type: ReminderType.meal,
-        title: 'Lunch',
+        type: ReminderType.medicine,
+        title: 'Paracetamol',
         recurrence: RecurrenceRule(
           frequency: RecurrenceFrequency.daily,
           timesOfDay: const [12 * 60],
