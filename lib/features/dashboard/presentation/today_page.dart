@@ -1245,23 +1245,36 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
   @override
   Widget build(BuildContext context) {
     final bangla = Get.find<LocaleController>().isBangla;
-    return Obx(() {
-      final isConnected = controller.isGoogleCalendarConnected.value;
-      final events = controller.googleCalendarEvents;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.85, end: 1.0),
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutBack,
+      builder: (context, scale, child) {
+        return Transform.scale(
+          scale: scale,
+          child: Opacity(
+            opacity: ((scale - 0.85) / 0.15).clamp(0.0, 1.0),
+            child: child,
+          ),
+        );
+      },
+      child: Obx(() {
+        final isConnected = controller.isGoogleCalendarConnected.value;
+        final events = controller.googleCalendarEvents;
 
-      bool hasConflict(GoogleCalendarEvent e) {
-        for (final item in controller.timeline) {
-          final t = item.scheduledTime;
-          if (t.isAfter(e.startTime.subtract(const Duration(minutes: 30))) &&
-              t.isBefore(e.endTime.add(const Duration(minutes: 30)))) {
-            return true;
+        bool hasConflict(GoogleCalendarEvent e) {
+          for (final item in controller.timeline) {
+            final t = item.scheduledTime;
+            if (t.isAfter(e.startTime.subtract(const Duration(minutes: 30))) &&
+                t.isBefore(e.endTime.add(const Duration(minutes: 30)))) {
+              return true;
+            }
           }
+          return false;
         }
-        return false;
-      }
 
-      return AppCard(
-        child: Column(
+        return AppCard(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -1504,7 +1517,8 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
           ],
         ),
       );
-    });
+    }),
+    );
   }
 }
 
