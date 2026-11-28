@@ -400,6 +400,9 @@ class DashboardController extends GetxController {
       dietPlan: dietPlan,
     );
     timeline.assignAll(items);
+    final a = _builder.adherence(items);
+    doneCount.value = a.done;
+    totalCount.value = a.total;
     takenCount.value =
         items.where((i) => i.status == ReminderStatus.taken).length;
     missedCount.value =
@@ -407,16 +410,16 @@ class DashboardController extends GetxController {
     snoozedCount.value =
         items.where((i) => i.status == ReminderStatus.snoozed).length;
 
+    if (Get.isRegistered<ActivityHistoryController>()) {
+      Get.find<ActivityHistoryController>().loadLogs();
+    }
+
     await _service.logAction(
       reminder: item.reminder,
       scheduledTime: item.scheduledTime,
       action: action,
     );
     await loadDate();
-
-    if (Get.isRegistered<ActivityHistoryController>()) {
-      Get.find<ActivityHistoryController>().loadLogs();
-    }
 
     final isBangla = Get.isRegistered<LocaleController>() &&
         Get.find<LocaleController>().isBangla;
