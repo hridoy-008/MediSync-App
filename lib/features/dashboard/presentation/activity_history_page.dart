@@ -762,6 +762,10 @@ class _CategoryStatCard extends StatelessWidget {
     );
   }
 
+  String banglaLabel(BuildContext context) {
+    return isBangla(context) ? 'সম্পন্ন' : 'Completed';
+  }
+
   bool isBangla(BuildContext context) {
     return Get.isRegistered<LocaleController>() &&
         Get.find<LocaleController>().isBangla;
