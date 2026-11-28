@@ -111,6 +111,8 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                         height: 40,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md),
                           itemCount: fixedDates.length + 1,
                           separatorBuilder: (_, __) => const SizedBox(width: 6),
                           itemBuilder: (context, i) {
@@ -187,9 +189,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isBangla
-                                  ? 'প্ল্যান অনুযায়ী সম্পন্ন ও মিসড পরিসংখ্যান'
-                                  : 'Per-Plan Completion & Missed Stats',
+                              isBangla ? 'স্ট্যাটাস' : 'Status',
                               style: Theme.of(context)
                                   .textTheme
                                   .titleSmall
@@ -574,43 +574,54 @@ class _CategoryStatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final targetValue = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: targetValue),
+      duration: const Duration(milliseconds: 800),
+      curve: Curves.easeInOutCubic,
+      builder: (context, animValue, child) {
+        final animatedPercent = (animValue * 100).round();
+        return Row(
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w600)),
-                  Text('$percentage% ($completed/$total)',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.bold, color: color)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(label,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(fontWeight: FontWeight.w600)),
+                      Text('$animatedPercent% ($completed/$total)',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                                  fontWeight: FontWeight.bold, color: color)),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(2),
+                    child: LinearProgressIndicator(
+                      value: animValue,
+                      minHeight: 6,
+                      backgroundColor: context.colors.surfaceVariant,
+                      valueColor: AlwaysStoppedAnimation(color),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 3),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  value: total == 0
-                      ? 0.0
-                      : (completed / total).clamp(0.0, 1.0),
-                  minHeight: 5,
-                  backgroundColor: context.colors.surfaceVariant,
-                  valueColor: AlwaysStoppedAnimation(color),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 }
