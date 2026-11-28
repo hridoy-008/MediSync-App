@@ -63,47 +63,59 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                   child: Column(
                     children: [
                       // 7 Days / 15 Days / 30 Days Filter Row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          ChoiceChip(
-                            label: Text(l.filter7Days),
-                            selected: filter == ActivityFilterWindow.days7 && selectedDate == null,
-                            onSelected: (val) {
-                              if (val) {
-                                controller.setFilter(ActivityFilterWindow.days7);
-                              }
-                            },
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          ChoiceChip(
-                            label: Text(l.filter15Days),
-                            selected: filter == ActivityFilterWindow.days15 && selectedDate == null,
-                            onSelected: (val) {
-                              if (val) {
-                                controller.setFilter(ActivityFilterWindow.days15);
-                              }
-                            },
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          ChoiceChip(
-                            label: Text(isBangla ? '৩০ দিন (১ মাস)' : '30 Days (1 Mo)'),
-                            selected: filter == ActivityFilterWindow.days30 && selectedDate == null,
-                            onSelected: (val) {
-                              if (val) {
-                                controller.setFilter(ActivityFilterWindow.days30);
-                              }
-                            },
-                          ),
-                          if (selectedDate != null) ...[
-                            const SizedBox(width: AppSpacing.xs),
-                            ActionChip(
-                              avatar: const Icon(Icons.clear, size: 16),
-                              label: Text(isBangla ? 'সব তারিখ' : 'All Dates'),
-                              onPressed: controller.clearFixedDateFilter,
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ChoiceChip(
+                              label: Text(l.filter7Days),
+                              selected: filter == ActivityFilterWindow.days7 &&
+                                  selectedDate == null,
+                              onSelected: (val) {
+                                if (val) {
+                                  controller
+                                      .setFilter(ActivityFilterWindow.days7);
+                                }
+                              },
                             ),
+                            const SizedBox(width: AppSpacing.xs),
+                            ChoiceChip(
+                              label: Text(l.filter15Days),
+                              selected: filter == ActivityFilterWindow.days15 &&
+                                  selectedDate == null,
+                              onSelected: (val) {
+                                if (val) {
+                                  controller
+                                      .setFilter(ActivityFilterWindow.days15);
+                                }
+                              },
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            ChoiceChip(
+                              label: Text(isBangla
+                                  ? '৩০ দিন (১ মাস)'
+                                  : '30 Days (1 Mo)'),
+                              selected: filter == ActivityFilterWindow.days30 &&
+                                  selectedDate == null,
+                              onSelected: (val) {
+                                if (val) {
+                                  controller
+                                      .setFilter(ActivityFilterWindow.days30);
+                                }
+                              },
+                            ),
+                            if (selectedDate != null) ...[
+                              const SizedBox(width: AppSpacing.xs),
+                              ActionChip(
+                                avatar: const Icon(Icons.clear, size: 16),
+                                label: Text(
+                                    isBangla ? 'সব তারিখ' : 'All Dates'),
+                                onPressed: controller.clearFixedDateFilter,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       // Horizontal Fixed Date Selector Row
