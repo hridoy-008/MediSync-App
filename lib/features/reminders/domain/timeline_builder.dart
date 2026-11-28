@@ -58,10 +58,18 @@ class TimelineBuilder {
           final lId = l.reminderId.toLowerCase();
           final rId = r.id.toLowerCase();
           final refId = (r.refId ?? '').toLowerCase();
-          return lId == rId ||
+          final isMatchId = lId == rId ||
               (refId.isNotEmpty && lId == refId) ||
               lId.contains(rId) ||
               rId.contains(lId);
+          if (!isMatchId) return false;
+          final lTime = l.scheduledTime.toLocal();
+          return (lTime.hour == t.hour && lTime.minute == t.minute) ||
+                 lTime.difference(t).inMinutes.abs() < 180 ||
+                 dayLogs.where((x) {
+                   final xId = x.reminderId.toLowerCase();
+                   return xId == rId || (refId.isNotEmpty && xId == refId) || xId.contains(rId) || rId.contains(xId);
+                 }).length == 1;
         });
 
         final bool isMeal = r.isMeal;
