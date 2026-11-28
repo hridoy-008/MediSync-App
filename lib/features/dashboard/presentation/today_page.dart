@@ -1378,8 +1378,8 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                                     fontStyle: FontStyle.italic,
                                   ),
                             ),
-                          )
-                        else
+                          ),
+                        if (events.isNotEmpty)
                           ...events.map(
                             (e) {
                               final conflict = hasConflict(e);
