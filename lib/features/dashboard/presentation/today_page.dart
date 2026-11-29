@@ -89,247 +89,238 @@ class _TodayPageState extends State<TodayPage> {
                   ),
                 )
               else
-                () {
-                  final now = controller.currentTime.value;
-
-                  final timelineWidgets = <Widget>[];
-                  for (int i = 0; i < items.length; i++) {
+                SliverList.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (context, i) {
                     final item = items[i];
-                      final isToday = controller.isTodaySelected;
-                      final graceEnd = item.scheduledTime.add(
-                          Duration(minutes: item.reminder.graceWindowMins));
-                      final isWindowPassed = now.isAfter(graceEnd);
-                      final isMeal = item.reminder.isMeal ||
-                          item.type == ReminderType.meal ||
-                          item.mealConfig != null;
+                    final now = controller.currentTime.value;
+                    final isToday = controller.isTodaySelected;
+                    final graceEnd = item.scheduledTime.add(
+                        Duration(minutes: item.reminder.graceWindowMins));
+                    final isWindowPassed = now.isAfter(graceEnd);
+                    final isMeal = item.reminder.isMeal ||
+                        item.type == ReminderType.meal ||
+                        item.mealConfig != null;
 
-                      // Check if the user has explicitly confirmed an action for this meal
-                      final hasUserConfirmedAction = controller.logs.any((l) {
-                        final lt = (l.confirmedAt ?? l.scheduledTime).toLocal();
-                        final st = item.scheduledTime.toLocal();
-                        return l.reminderId == item.reminder.id &&
-                            lt.year == st.year &&
-                            lt.month == st.month &&
-                            lt.day == st.day &&
-                            l.confirmedAt != null;
-                      });
+                    // Check if the user has explicitly confirmed an action for this meal
+                    final hasUserConfirmedAction = controller.logs.any((l) {
+                      final lt = (l.confirmedAt ?? l.scheduledTime).toLocal();
+                      final st = item.scheduledTime.toLocal();
+                      return l.reminderId == item.reminder.id &&
+                          lt.year == st.year &&
+                          lt.month == st.month &&
+                          lt.day == st.day &&
+                          l.confirmedAt != null;
+                    });
 
-                      // For meal cards, the UI status must NEVER automatically display Missed
-                      // merely because the scheduled meal time has passed.
-                      // Only an explicit user action (e.g. pressing Taken or Missed) updates the visual status.
-                      // If the user has not recorded anything, display status is strictly Pending.
-                      ReminderStatus effectiveStatus = item.status;
-                      if (isMeal) {
-                        if (item.status == ReminderStatus.taken) {
-                          effectiveStatus = ReminderStatus.taken;
-                        } else if (item.status == ReminderStatus.missed &&
-                            hasUserConfirmedAction) {
-                          effectiveStatus = ReminderStatus.missed;
-                        } else if (item.status == ReminderStatus.snoozed ||
-                            item.status == ReminderStatus.skipped) {
-                          effectiveStatus = item.status;
-                        } else {
-                          effectiveStatus = ReminderStatus.pending;
-                        }
+                    // For meal cards, the UI status must NEVER automatically display Missed
+                    // merely because the scheduled meal time has passed.
+                    // Only an explicit user action (e.g. pressing Taken or Missed) updates the visual status.
+                    // If the user has not recorded anything, display status is strictly Pending.
+                    ReminderStatus effectiveStatus = item.status;
+                    if (isMeal) {
+                      if (item.status == ReminderStatus.taken) {
+                        effectiveStatus = ReminderStatus.taken;
+                      } else if (item.status == ReminderStatus.missed &&
+                          hasUserConfirmedAction) {
+                        effectiveStatus = ReminderStatus.missed;
+                      } else if (item.status == ReminderStatus.snoozed ||
+                          item.status == ReminderStatus.skipped) {
+                        effectiveStatus = item.status;
+                      } else {
+                        effectiveStatus = ReminderStatus.pending;
                       }
-
-                      final hasLog = controller.logs.any((l) {
-                        final lt =
-                            (l.confirmedAt ?? l.scheduledTime).toLocal();
-                        final st = item.scheduledTime.toLocal();
-                        return l.reminderId == item.reminder.id &&
-                            lt.year == st.year &&
-                            lt.month == st.month &&
-                            lt.day == st.day;
-                      });
-
-                      final isConfirmed = effectiveStatus == ReminderStatus.taken ||
-                          effectiveStatus == ReminderStatus.snoozed ||
-                          effectiveStatus == ReminderStatus.skipped ||
-                          effectiveStatus == ReminderStatus.missed ||
-                          hasLog;
-                      final isDue = !now.isBefore(item.scheduledTime);
-                      final canAct = isToday && !isConfirmed;
-
-                      String? statusLabel;
-                      Color? statusColor;
-
-                      if (effectiveStatus == ReminderStatus.pending) {
-                        if (isDue) {
-                          statusLabel = isMeal
-                              ? (bangla ? 'রেকর্ড করা হয়নি' : 'Pending')
-                              : (bangla ? 'সময় হয়েছে' : 'Due');
-                          statusColor = colors.warning;
-                        } else {
-                          statusLabel = isMeal
-                              ? (bangla ? 'নির্ধারিত' : 'Scheduled')
-                              : (bangla ? 'আসন্ন' : 'Upcoming');
-                          statusColor = colors.info;
-                        }
-                      } else if (effectiveStatus == ReminderStatus.taken) {
-                        statusLabel = l.taken;
-                        statusColor = colors.success;
-                      } else if (effectiveStatus == ReminderStatus.missed) {
-                        statusLabel = l.missed;
-                        statusColor = colors.danger;
-                      } else if (effectiveStatus == ReminderStatus.snoozed) {
-                        statusLabel = l.snooze;
-                        statusColor = colors.warning;
-                      } else if (effectiveStatus == ReminderStatus.skipped) {
-                        statusLabel = l.skip;
-                        statusColor = colors.onSurfaceMuted;
-                      }
-
-                      final emphasized =
-                          controller.nextUp.value?.scheduledTime ==
-                                  item.scheduledTime &&
-                              controller.nextUp.value?.reminder.id ==
-                                  item.reminder.id;
-                      final isMedicine = item.type == ReminderType.medicine;
-                      final targetCount = isMedicine
-                          ? controller.getMedicineTargetCount(item.reminder.id)
-                          : null;
-                      final completedCount = isMedicine
-                          ? controller
-                              .getMedicineCompletedCount(item.reminder.id)
-                          : null;
-
-                      timelineWidgets.add(
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md),
-                          child: ReminderCard(
-                            type: item.type,
-                            title: item.reminder.title,
-                            subtitle: item.reminder.subtitle,
-                            timeLabel: TimeFormat.fromDateTime(
-                                item.scheduledTime,
-                                bangla: bangla),
-                            status: effectiveStatus,
-                            statusLabel: statusLabel,
-                            statusColor: statusColor,
-                            emphasized: emphasized,
-                            takenLabel: l.taken,
-                            snoozeLabel: l.snooze,
-                            skipLabel: l.skip,
-                            missedLabel: l.missed,
-                            isActionable: true,
-                            isConfirmed: isConfirmed,
-                            onTaken: () {
-                              if (!isToday) {
-                                controller.act(item, ReminderAction.taken);
-                              } else {
-                                _showMathVerificationDialog(
-                                  context: context,
-                                  activityTitle: item.reminder.title,
-                                  targetStatus: ReminderStatus.taken,
-                                  actionName: l.taken,
-                                  color: colors.success,
-                                  isBangla: bangla,
-                                  onVerified: () => controller.act(
-                                      item, ReminderAction.taken),
-                                );
-                              }
-                            },
-                            onSnooze: () {
-                              if (!isToday) {
-                                controller.act(item, ReminderAction.snoozed);
-                              } else {
-                                _showMathVerificationDialog(
-                                  context: context,
-                                  activityTitle: item.reminder.title,
-                                  targetStatus: ReminderStatus.snoozed,
-                                  actionName: l.snooze,
-                                  color: colors.warning,
-                                  isBangla: bangla,
-                                  onVerified: () => controller.act(
-                                      item, ReminderAction.snoozed),
-                                );
-                              }
-                            },
-                            onSkip: () {
-                              if (!isToday) {
-                                controller.act(item, ReminderAction.skipped);
-                              } else {
-                                _showMathVerificationDialog(
-                                  context: context,
-                                  activityTitle: item.reminder.title,
-                                  targetStatus: ReminderStatus.skipped,
-                                  actionName: l.skip,
-                                  color: colors.onSurfaceMuted,
-                                  isBangla: bangla,
-                                  onVerified: () => controller.act(
-                                      item, ReminderAction.skipped),
-                                );
-                              }
-                            },
-                            onMissed: () {
-                              if (!isToday) {
-                                controller.act(item, ReminderAction.missed);
-                              } else {
-                                _showMathVerificationDialog(
-                                  context: context,
-                                  activityTitle: item.reminder.title,
-                                  targetStatus: ReminderStatus.missed,
-                                  actionName: l.missed,
-                                  color: colors.danger,
-                                  isBangla: bangla,
-                                  onVerified: () => controller.act(
-                                      item, ReminderAction.missed),
-                                );
-                              }
-                            },
-                            stockCount: item.reminder.stockCount,
-                            isLowStock: item.reminder.isLowStock,
-                            completedCount: completedCount,
-                            targetCount: targetCount,
-                            onIncrement: isMedicine
-                                ? () => controller
-                                    .incrementMedicineDose(item.reminder.id)
-                                : null,
-                            onDecrement: isMedicine
-                                ? () => controller
-                                    .decrementMedicineDose(item.reminder.id)
-                                : null,
-                            mealDetails: MealDetailsSection(
-                              linkedMedicineSummary: item.linkedMedicineSummary,
-                              preMealSummary: item.preMealSummary,
-                            ),
-                            dietMealOptions: item.dietMealOptions,
-                            imagePath: item.mealImagePath,
-                            recommendedFood: item.recommendedFood,
-                            description: item.mealDescription,
-                            isBangla: bangla,
-                            onEdit: isConfirmed
-                                ? () => _showEditActionSheet(
-                                      context: context,
-                                      item: item,
-                                      isBangla: bangla,
-                                      controller: controller,
-                                    )
-                                : (item.type == ReminderType.meal &&
-                                        item.mealConfig != null)
-                                    ? () {
-                                        showMealEditSheet(
-                                          context: context,
-                                          meal: item.mealConfig!,
-                                          onSave: controller.updateMeal,
-                                        );
-                                      }
-                                    : null,
-                          ),
-                        ),
-                      );
                     }
-                  }
 
-                  return SliverList.separated(
-                    itemCount: timelineWidgets.length,
-                    separatorBuilder: (_, __) =>
-                        const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (context, i) => timelineWidgets[i],
-                  );
-                }(),
+                    final hasLog = controller.logs.any((l) {
+                      final lt =
+                          (l.confirmedAt ?? l.scheduledTime).toLocal();
+                      final st = item.scheduledTime.toLocal();
+                      return l.reminderId == item.reminder.id &&
+                          lt.year == st.year &&
+                          lt.month == st.month &&
+                          lt.day == st.day;
+                    });
+
+                    final isConfirmed = effectiveStatus == ReminderStatus.taken ||
+                        effectiveStatus == ReminderStatus.snoozed ||
+                        effectiveStatus == ReminderStatus.skipped ||
+                        effectiveStatus == ReminderStatus.missed ||
+                        hasLog;
+                    final isDue = !now.isBefore(item.scheduledTime);
+                    final canAct = isToday && !isConfirmed;
+
+                    String? statusLabel;
+                    Color? statusColor;
+
+                    if (effectiveStatus == ReminderStatus.pending) {
+                      if (isDue) {
+                        statusLabel = isMeal
+                            ? (bangla ? 'রেকর্ড করা হয়নি' : 'Pending')
+                            : (bangla ? 'সময় হয়েছে' : 'Due');
+                        statusColor = colors.warning;
+                      } else {
+                        statusLabel = isMeal
+                            ? (bangla ? 'নির্ধারিত' : 'Scheduled')
+                            : (bangla ? 'আসন্ন' : 'Upcoming');
+                        statusColor = colors.info;
+                      }
+                    } else if (effectiveStatus == ReminderStatus.taken) {
+                      statusLabel = l.taken;
+                      statusColor = colors.success;
+                    } else if (effectiveStatus == ReminderStatus.missed) {
+                      statusLabel = l.missed;
+                      statusColor = colors.danger;
+                    } else if (effectiveStatus == ReminderStatus.snoozed) {
+                      statusLabel = l.snooze;
+                      statusColor = colors.warning;
+                    } else if (effectiveStatus == ReminderStatus.skipped) {
+                      statusLabel = l.skip;
+                      statusColor = colors.onSurfaceMuted;
+                    }
+
+                    final emphasized =
+                        controller.nextUp.value?.scheduledTime ==
+                                item.scheduledTime &&
+                            controller.nextUp.value?.reminder.id ==
+                                item.reminder.id;
+                    final isMedicine = item.type == ReminderType.medicine;
+                    final targetCount = isMedicine
+                        ? controller.getMedicineTargetCount(item.reminder.id)
+                        : null;
+                    final completedCount = isMedicine
+                        ? controller
+                            .getMedicineCompletedCount(item.reminder.id)
+                        : null;
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md),
+                      child: ReminderCard(
+                        type: item.type,
+                        title: item.reminder.title,
+                        subtitle: item.reminder.subtitle,
+                        timeLabel: TimeFormat.fromDateTime(
+                            item.scheduledTime,
+                            bangla: bangla),
+                        status: effectiveStatus,
+                        statusLabel: statusLabel,
+                        statusColor: statusColor,
+                        emphasized: emphasized,
+                        takenLabel: l.taken,
+                        snoozeLabel: l.snooze,
+                        skipLabel: l.skip,
+                        missedLabel: l.missed,
+                        isActionable: true,
+                        isConfirmed: isConfirmed,
+                        onTaken: () {
+                          if (!isToday) {
+                            controller.act(item, ReminderAction.taken);
+                          } else {
+                            _showMathVerificationDialog(
+                              context: context,
+                              activityTitle: item.reminder.title,
+                              targetStatus: ReminderStatus.taken,
+                              actionName: l.taken,
+                              color: colors.success,
+                              isBangla: bangla,
+                              onVerified: () => controller.act(
+                                  item, ReminderAction.taken),
+                            );
+                          }
+                        },
+                        onSnooze: () {
+                          if (!isToday) {
+                            controller.act(item, ReminderAction.snoozed);
+                          } else {
+                            _showMathVerificationDialog(
+                              context: context,
+                              activityTitle: item.reminder.title,
+                              targetStatus: ReminderStatus.snoozed,
+                              actionName: l.snooze,
+                              color: colors.warning,
+                              isBangla: bangla,
+                              onVerified: () => controller.act(
+                                  item, ReminderAction.snoozed),
+                            );
+                          }
+                        },
+                        onSkip: () {
+                          if (!isToday) {
+                            controller.act(item, ReminderAction.skipped);
+                          } else {
+                            _showMathVerificationDialog(
+                              context: context,
+                              activityTitle: item.reminder.title,
+                              targetStatus: ReminderStatus.skipped,
+                              actionName: l.skip,
+                              color: colors.onSurfaceMuted,
+                              isBangla: bangla,
+                              onVerified: () => controller.act(
+                                  item, ReminderAction.skipped),
+                            );
+                          }
+                        },
+                        onMissed: () {
+                          if (!isToday) {
+                            controller.act(item, ReminderAction.missed);
+                          } else {
+                            _showMathVerificationDialog(
+                              context: context,
+                              activityTitle: item.reminder.title,
+                              targetStatus: ReminderStatus.missed,
+                              actionName: l.missed,
+                              color: colors.danger,
+                              isBangla: bangla,
+                              onVerified: () => controller.act(
+                                  item, ReminderAction.missed),
+                            );
+                          }
+                        },
+                        stockCount: item.reminder.stockCount,
+                        isLowStock: item.reminder.isLowStock,
+                        completedCount: completedCount,
+                        targetCount: targetCount,
+                        onIncrement: isMedicine
+                            ? () => controller
+                                .incrementMedicineDose(item.reminder.id)
+                            : null,
+                        onDecrement: isMedicine
+                            ? () => controller
+                                .decrementMedicineDose(item.reminder.id)
+                            : null,
+                        mealDetails: MealDetailsSection(
+                          linkedMedicineSummary: item.linkedMedicineSummary,
+                          preMealSummary: item.preMealSummary,
+                        ),
+                        dietMealOptions: item.dietMealOptions,
+                        imagePath: item.mealImagePath,
+                        recommendedFood: item.recommendedFood,
+                        description: item.mealDescription,
+                        isBangla: bangla,
+                        onEdit: isConfirmed
+                            ? () => _showEditActionSheet(
+                                  context: context,
+                                  item: item,
+                                  isBangla: bangla,
+                                  controller: controller,
+                                )
+                            : (item.type == ReminderType.meal &&
+                                    item.mealConfig != null)
+                                ? () {
+                                    showMealEditSheet(
+                                      context: context,
+                                      meal: item.mealConfig!,
+                                      onSave: controller.updateMeal,
+                                    );
+                                  }
+                                : null,
+                      ),
+                    );
+                  },
+                ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -712,35 +703,38 @@ class _WeatherTimeCard extends GetView<DashboardController> {
       final condition = controller.weatherCondition.value;
       final humidity = controller.weatherHumidity.value;
       final wind = controller.weatherWind.value;
+      final feelsLike = temp + 2;
 
       return Container(
         margin: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ),
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              colors.primary.withOpacity(0.12),
-              colors.surfaceVariant.withOpacity(0.4),
+              colors.primary.withOpacity(0.16),
+              colors.primaryContainer.withOpacity(0.35),
+              colors.surfaceVariant.withOpacity(0.5),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: colors.primary.withOpacity(0.25), width: 1.5),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          border: Border.all(color: colors.primary.withOpacity(0.3), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: colors.primary.withOpacity(0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+              color: colors.primary.withOpacity(0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Top Row: Location & Live Time
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -749,35 +743,35 @@ class _WeatherTimeCard extends GetView<DashboardController> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: colors.primary.withOpacity(0.2),
+                        color: colors.primary.withOpacity(0.25),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.wb_sunny_rounded, color: Colors.amber, size: 24),
+                      child: const Icon(Icons.wb_sunny_rounded, color: Colors.amber, size: 26),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.md),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           location,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 3),
                         Row(
                           children: [
                             Container(
-                              width: 6,
-                              height: 6,
+                              width: 7,
+                              height: 7,
                               decoration: BoxDecoration(
                                 color: colors.success,
                                 shape: BoxShape.circle,
                               ),
                             ),
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 5),
                             Text(
-                              '${bangla ? 'এখন' : 'Now'}: $timeStr',
+                              '${bangla ? 'লাইভ আপডেট' : 'Live'}: $timeStr',
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceMuted,
                                     fontWeight: FontWeight.w600,
@@ -789,36 +783,139 @@ class _WeatherTimeCard extends GetView<DashboardController> {
                     ),
                   ],
                 ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: colors.primary.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                  ),
+                  child: Text(
+                    bangla ? 'প্রিমিয়াম আবহাওয়া' : 'Premium Weather',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            
+            // Middle Row: Temperature & Condition & Feels Like
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$temp°C',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: colors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$temp',
+                          style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.bold,
+                                height: 1.0,
+                              ),
+                        ),
+                        Text(
+                          '°C',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       condition,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${bangla ? 'অনুভূত হয়' : 'Feels like'} $feelsLike°C',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceMuted,
                           ),
                     ),
                   ],
                 ),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: colors.surface.withOpacity(0.6),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: colors.outline.withOpacity(0.2)),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(Icons.health_and_safety_outlined, color: colors.success, size: 28),
+                      const SizedBox(height: 4),
+                      Text(
+                        bangla ? 'বায়ু: ভালো' : 'AQI: Good',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: colors.success,
+                            ),
+                      ),
+                      Text(
+                        '42 µg/m³',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 10,
+                              color: colors.onSurfaceMuted,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            
+            const SizedBox(height: AppSpacing.md),
             Divider(color: colors.outline.withOpacity(0.3), height: 1),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
+            
+            // Bottom Details Grid: Humidity, Wind, UV, Pressure
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _detailChip(context, Icons.water_drop_outlined, '${bangla ? 'আর্দ্রতা' : 'Humidity'}: $humidity'),
-                _detailChip(context, Icons.air_rounded, '${bangla ? 'বাতাস' : 'Wind'}: $wind'),
-                _detailChip(context, Icons.wb_sunny_outlined, bangla ? 'ইউভি: ৩ নিম্ন' : 'UV: 3 Low'),
+                _detailChip(context, Icons.water_drop_outlined, '${bangla ? 'আর্দ্রতা' : 'Humidity'}\n$humidity', colors),
+                _detailChip(context, Icons.air_rounded, '${bangla ? 'বাতাস' : 'Wind'}\n$wind', colors),
+                _detailChip(context, Icons.wb_sunny_outlined, '${bangla ? 'ইউভি' : 'UV Index'}\n3.2 Low', colors),
+                _detailChip(context, Icons.speed_rounded, '${bangla ? 'চাপ' : 'Pressure'}\n1012 hPa', colors),
               ],
+            ),
+            
+            const SizedBox(height: AppSpacing.md),
+            // Wellness Advice Banner
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: colors.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.lightbulb_outline_rounded, color: colors.primary, size: 18),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      bangla
+                          ? '✨ স্বাস্থ্য টিপস: মনোরম আবহাওয়া! আজ হালকা হাঁটা এবং পর্যাপ্ত পানি পানের জন্য আদর্শ সময়।'
+                          : '✨ Wellness Tip: Pleasant weather! Great conditions for a light walk & hydration.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: colors.onSurface,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -826,20 +923,30 @@ class _WeatherTimeCard extends GetView<DashboardController> {
     });
   }
 
-  Widget _detailChip(BuildContext context, IconData icon, String text) {
-    final colors = context.colors;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: colors.primary),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-        ),
-      ],
+  Widget _detailChip(BuildContext context, IconData icon, String text, ColorScheme colors) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: colors.surface.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: colors.outline.withOpacity(0.15)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: colors.primary),
+          const SizedBox(width: 5),
+          Text(
+            text,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 11,
+                  height: 1.2,
+                ),
+            textAlign: TextAlign.left,
+          ),
+        ],
+      ),
     );
   }
 }
