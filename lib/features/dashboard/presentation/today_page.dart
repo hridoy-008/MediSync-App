@@ -1476,7 +1476,8 @@ class _GoogleCalendarCard extends GetView<DashboardController> {
                 ],
               ),
             ),
-          ),
+          );
+          },
         );
       },
     );
