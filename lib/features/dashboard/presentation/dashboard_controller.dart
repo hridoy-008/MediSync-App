@@ -429,7 +429,9 @@ class DashboardController extends GetxController {
         l.reminderId == item.reminder.id &&
         l.scheduledTime.toLocal().year == item.scheduledTime.toLocal().year &&
         l.scheduledTime.toLocal().month == item.scheduledTime.toLocal().month &&
-        l.scheduledTime.toLocal().day == item.scheduledTime.toLocal().day);
+        l.scheduledTime.toLocal().day == item.scheduledTime.toLocal().day &&
+        l.scheduledTime.toLocal().hour == item.scheduledTime.toLocal().hour &&
+        l.scheduledTime.toLocal().minute == item.scheduledTime.toLocal().minute);
     logs.add(newLog);
 
     final reminders = (await _reminders.getAll()).valueOrNull ?? const [];
@@ -586,7 +588,9 @@ class DashboardController extends GetxController {
       return l.reminderId == item.reminder.id &&
           lt.year == st.year &&
           lt.month == st.month &&
-          lt.day == st.day;
+          lt.day == st.day &&
+          lt.hour == st.hour &&
+          lt.minute == st.minute;
     });
     if (targetLog != null) {
       await _reminders.deleteLog(targetLog.id);
