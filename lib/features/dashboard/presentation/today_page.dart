@@ -62,6 +62,17 @@ class _TodayPageState extends State<TodayPage> {
             controller: _scrollController,
             slivers: [
               SliverToBoxAdapter(child: _Header(bangla: bangla)),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: _WeatherTimeCard(bangla: bangla),
+                ),
+              ),
               SliverToBoxAdapter(child: _StatusSummarySection(bangla: bangla)),
               if (items.isEmpty)
                 SliverToBoxAdapter(
@@ -80,25 +91,10 @@ class _TodayPageState extends State<TodayPage> {
               else
                 () {
                   final now = controller.currentTime.value;
-                  final showIndicator = controller.isTodaySelected;
-
-                  int indicatorPos = -1;
-                  if (showIndicator && items.isNotEmpty) {
-                    indicatorPos = items
-                        .indexWhere((item) => item.scheduledTime.isAfter(now));
-                    if (indicatorPos == -1) indicatorPos = items.length;
-                  }
 
                   final timelineWidgets = <Widget>[];
-                  for (int i = 0; i <= items.length; i++) {
-                    if (showIndicator &&
-                        items.isNotEmpty &&
-                        i == indicatorPos) {
-                      timelineWidgets
-                          .add(_WeatherTimeCard(bangla: bangla));
-                    }
-                    if (i < items.length) {
-                      final item = items[i];
+                  for (int i = 0; i < items.length; i++) {
+                    final item = items[i];
                       final isToday = controller.isTodaySelected;
                       final graceEnd = item.scheduledTime.add(
                           Duration(minutes: item.reminder.graceWindowMins));
