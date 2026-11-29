@@ -26,7 +26,10 @@ class AuthController extends GetxController {
     final result = await _auth.signInWithGoogle();
     loading.value = false;
     result.fold(
-      (_) => Get.back(),
+      (u) {
+        user.value = u;
+        Get.back();
+      },
       (failure) => error.value = failure.message,
     );
   }
@@ -37,7 +40,10 @@ class AuthController extends GetxController {
     final result = await _auth.signInAnonymously();
     loading.value = false;
     result.fold(
-      (_) => Get.back(),
+      (u) {
+        user.value = u;
+        Get.back();
+      },
       (f) => error.value = f.message,
     );
   }
